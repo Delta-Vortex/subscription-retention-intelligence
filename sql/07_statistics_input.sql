@@ -5,7 +5,7 @@ CREATE TABLE rpt.stat_segment (
     dimension text, segment text, sort_order int, customers int, churned int, churn_rate float8, ci_low float8, ci_high float8,
     reference text, difference float8, diff_low float8, diff_high float8, relative_risk float8, rr_low float8, rr_high float8);
 CREATE TABLE rpt.stat_adjusted (
-    sort_order int, method text, customers int, manual_rate float8, automatic_rate float8,
+    sort_order int, method text, customers int, share_of_customers float8, crude_difference float8, manual_rate float8, automatic_rate float8,
     difference float8, diff_low float8, diff_high float8, relative_risk float8, rr_low float8, rr_high float8);
 CREATE TABLE rpt.stat_strata (
     plan_group text, tenure_band text, band_order int, manual_customers int, manual_rate float8,

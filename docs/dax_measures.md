@@ -19,6 +19,7 @@ Every measure in the report. All are in the `_Measures` table. Amounts are in NT
 | Churned Subscribers | Expired without a new subscription within 30 days. Counted in the month of expiry. Across months, a customer who returns and leaves again counts once for each departure. |
 | Renewed Subscribers | Bought a new subscription before, or at most 30 days after, the expiry. |
 | Churn Rate | Confirmed churners divided by eligible expiring subscribers. |
+| Churn Rate of Larger Groups | Churn rate, shown only for groups with at least 100 expiring subscribers, because very small groups give unreliable rates. |
 | Renewal Rate | Renewed subscribers divided by eligible expiring subscribers. Always 100% minus the churn rate. |
 | Opening Subscribers | Subscribers active on the last day of the month before. Added up over the selected months. |
 | Churned Opening Subscribers | Churned subscribers who were active on the last day of the month before. |

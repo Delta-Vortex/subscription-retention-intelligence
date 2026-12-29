@@ -19,7 +19,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Differences between groups are associations. They do not show that changing a plan or payment method would change churn.",
+                    "value": "Bars show groups with at least 100 expiring subscribers. Differences are associations and do not show that changing a plan or payment method would change churn.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "9pt",
@@ -53,7 +53,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Differences between groups are associations. They do not show that changing a plan or payment method would change churn.'"
+                  "Value": "'Bars show groups with at least 100 expiring subscribers. Differences are associations and do not show that changing a plan or payment method would change churn.'"
                 }
               }
             }

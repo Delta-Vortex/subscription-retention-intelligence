@@ -61,7 +61,8 @@ def segments(data: pd.DataFrame) -> pd.DataFrame:
 def adjusted(data: pd.DataFrame, columns: list) -> tuple:
     """Mantel-Haenszel risk difference and risk ratio, automatic against manual renewal, within strata.
 
-    Only strata that contain both groups can be compared. The rates shown are standardised to all compared customers.
+    Only strata that contain both groups can be compared, so the result describes the compared customers and nobody else.
+    The rates shown are standardised to all compared customers.
     """
     t = data.groupby([*columns, "renewal_type"]).churned.agg(["size", "sum"]).unstack("renewal_type", fill_value=0)
     a, n = t["sum"]["Automatic"].astype(float), t["size"]["Automatic"].astype(float)
@@ -70,7 +71,9 @@ def adjusted(data: pd.DataFrame, columns: list) -> tuple:
     a, n, b, m = a[keep], n[keep], b[keep], m[keep]
     size = n + m
     if not len(size):
-        return (0,) + (None,) * 8
+        return (0, 0.0) + (None,) * 9
+    share = float(size.sum()) / len(data)
+    crude = float(a.sum() / n.sum() - b.sum() / m.sum())    # the gap before matching, for the same customers
     weight = n * m / size
     d = float((weight * (a / n - b / m)).sum() / weight.sum())
     # Sato variance for the risk difference
@@ -85,7 +88,7 @@ def adjusted(data: pd.DataFrame, columns: list) -> tuple:
         rr = r / s
         low, high = rr * exp(-Z * sqrt(v)), rr * exp(Z * sqrt(v))
     manual, automatic = float((size * b / m).sum() / size.sum()), float((size * a / n).sum() / size.sum())
-    return int(size.sum()), manual, automatic, d, d - Z * se, d + Z * se, rr, low, high
+    return int(size.sum()), share, crude, manual, automatic, d, d - Z * se, d + Z * se, rr, low, high
 
 
 def curve(name: str, times: pd.DataFrame) -> pd.DataFrame:

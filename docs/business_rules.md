@@ -11,7 +11,7 @@
 | Reactivation | A purchase more than 30 days after the expiry. It starts a new observed subscription, and the earlier churn stays churn |
 | Outcome not yet known | No renewal so far, but the expiry month does not have a complete 30-day window |
 
-The 30-day definition comes from the KKBox data description.
+The 30-day definition comes from the KKBox data description. The KPI is calculated from the supplied transactions and is not the same as the churn labels of the competition. See [validation](validation.md).
 
 ## Churn rate
 

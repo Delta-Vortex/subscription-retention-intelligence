@@ -44,10 +44,12 @@ def build(con) -> list:
     findings.append((f"Among likely new customers, free periods included, churn is {pct(first)} at the end of the first month and {pct(late)} after a year. The first month holds {pct(first_share, 0)} of their churn.", FACT))
 
     raw = one("SELECT manual_rate, automatic_rate, difference FROM rpt.stat_adjusted WHERE sort_order = 1")
-    adj = one("SELECT difference, diff_low, diff_high FROM rpt.stat_adjusted ORDER BY sort_order DESC LIMIT 1")
-    compared = one("SELECT min(customers)::float8 / max(customers) FROM rpt.stat_adjusted")[0]
-    findings.append((f"In the last complete month, churn was {pct(raw[0])} with manual and {pct(raw[1])} with automatic renewal. Among similar customers the gap "
-                     f"{'shrinks' if abs(adj[0]) < abs(raw[2]) else 'grows'} from {points(raw[2])} to {points(adj[0])} (95% interval {points(max(adj[1:], key=lambda v: -abs(v)))[:-7]} to {points(min(adj[1:], key=lambda v: -abs(v)))}). {pct(compared, 0)} of customers had a comparable match.", ASSOCIATION))
+    share, crude, gap, *limits = one("""SELECT share_of_customers, crude_difference, difference, diff_low, diff_high
+        FROM rpt.stat_adjusted ORDER BY sort_order DESC LIMIT 1""")
+    low, high = sorted(abs(v) * 100 for v in limits)
+    findings.append((f"In the last complete month, churn was {pct(raw[0])} with manual and {pct(raw[1])} with automatic renewal, a gap of {points(raw[2])}.", ASSOCIATION))
+    findings.append((f"Only {pct(share, 0)} of those customers can be compared with similar customers of the other renewal type. In this group the gap is {points(crude)} before "
+                     f"and {points(gap)} after matching (95% interval {low:.1f} to {high:.1f}). It says nothing about the other {pct(1 - share, 0)}.", ASSOCIATION))
 
     method, m_rate, m_share, m_exp = one(f"""SELECT payment_method_id, {rate}, sum(churned)::float8 / sum(sum(churned)) OVER (), sum(expiring)::float8 / sum(sum(expiring)) OVER ()
         FROM {base} AND s.payment_status = 'Paid' GROUP BY 1 ORDER BY (sum(churned) - sum(expiring) * {paid}) DESC LIMIT 1""")
@@ -73,7 +75,7 @@ def build(con) -> list:
     actions.append((f"Start with paid {name}. They combine high churn ({pct(focus[2])}) with high exposure: {pct(focus[4], 0)} of paid expiring subscriptions but {pct(focus[3], 0)} of exposure.",
                     "Priority based on established figures"))
     actions.append((f"Contact new customers before their first renewal, where {pct(first_share, 0)} of new customer churn happens. Test the message on a random half.", f"Timing established. Effect: {HYPOTHESIS.lower()}"))
-    actions.append(("Offer automatic renewal to manual payers in a randomised test. Do not expect the full gap to close: part of it reflects who chooses automatic renewal.", HYPOTHESIS))
+    actions.append(("Offer automatic renewal to manual payers in a controlled, randomised experiment. The observed gaps are associations and do not show what the offer would achieve.", HYPOTHESIS))
     actions.append((f"Send a reminder and a simple way to pay when a subscription expires, because {pct(silent, 0)} of churn happens without a cancellation.", f"Pattern established. Effect: {HYPOTHESIS.lower()}"))
     actions.append((f"Review payment method {method} for failed payments and expired vouchers or contracts. The data does not contain the reason.", HYPOTHESIS))
     actions.append((f"Plan win-back offers with natural returns in mind. {pct(back, 0)} come back without any known campaign, so measure against a control group.", f"Return rate established. Effect: {HYPOTHESIS.lower()}"))

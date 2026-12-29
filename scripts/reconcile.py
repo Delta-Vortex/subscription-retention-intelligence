@@ -30,6 +30,10 @@ class Data:
         tenure = db.query(con, "SELECT tenure_month, tenure_band FROM rpt.dim_tenure")
         self.facts = {f: db.query(con, f"SELECT * FROM rpt.{f}").merge(segment, on="segment_key") for f in FACTS}
         self.facts["fact_expiry"] = self.facts["fact_expiry"].merge(tenure, on="tenure_month")
+        for frame in self.facts.values():
+            for column in [*SEGMENT.values(), "tenure_band"]:
+                if column in frame:
+                    frame[column] = frame[column].astype("category")
         # A tenure band filters only the expiry table, so its other tables stay complete.
 
     def select(self, fact, filters):

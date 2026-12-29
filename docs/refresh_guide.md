@@ -44,6 +44,8 @@ This fills the database `retention_real`. Results go to `local/`, which Git igno
 3. To change between synthetic and real data, choose **Transform data > Edit parameters** and set `PostgresDatabase` to `retention_demo` or `retention_real`. The notice at the top of each page shows which one is loaded.
 4. Set it back to `retention_demo` before saving anything that will be published.
 
+To check the report with the KKBox data, run `scripts\make_private_report.py`. It makes a copy in `local/`, which Git ignores, so the public project never points to the real data.
+
 ## 5. Reconciliation
 
 1. In Power BI, open **DAX query view**, run **Reconciliation export** and choose **Copy > Entire table**.

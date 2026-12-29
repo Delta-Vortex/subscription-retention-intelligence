@@ -7,7 +7,7 @@
 | `transactions.csv` | A transaction up to 28 February 2017 | Subscription history |
 | `transactions_v2.csv` | A transaction in the refreshed file, up to 31 March 2017 | Subscription history |
 | `members_v3.csv` | A member | Registration date, channel, age |
-| `train.csv` | A customer whose subscription expired in February 2017, with a churn label | Check of the calculated outcomes |
+| `train.csv` | A customer whose subscription expired in February 2017, with a churn label | Comparison with the calculated outcomes. Not used in any KPI |
 | `train_v2.csv` | The same for March 2017 | Loaded, not used: these outcomes need April transactions, which are not supplied |
 
 All files are linked by `msno`, the customer identifier. Not every customer has a member record.

@@ -26,6 +26,11 @@ table _Measures
 		formatString: 0.0%
 		displayFolder: 2 Retention
 
+	/// Churn rate, shown only for groups with at least 100 expiring subscribers, because very small groups give unreliable rates.
+	measure 'Churn Rate of Larger Groups' = IF ( [Expiring Subscribers] >= 100, [Churn Rate] )
+		formatString: 0.0%
+		displayFolder: 2 Retention
+
 	/// Renewed subscribers divided by eligible expiring subscribers. Always 100% minus the churn rate.
 	measure 'Renewal Rate' = DIVIDE ( [Renewed Subscribers], [Expiring Subscribers] )
 		formatString: 0.0%

@@ -29,12 +29,12 @@ All rules are in [business rules](docs/business_rules.md).
 
 - **Paid churn is stable at about 6.5%.** Free periods churn at 43.5% and are read apart, because they lift the overall rate to 7.4%.
 - **The first month matters most.** 21.5% of likely new customers leave then, against 5.3% after a year.
-- **The gap between manual and automatic renewal is misleading at first sight.** It falls from 16.8 to 7.3 points when similar customers are compared.
+- **Automatic renewal goes with lower churn, but this is not proof of an effect.** Among the 87% of customers who have a comparable match, the gap is 8.9 points before and 7.3 points after matching. A controlled experiment is recommended.
 - **Cancellations are a poor measure of churn.** 65% of churned subscribers never cancelled, and 42% of those who cancelled subscribed again within 30 days.
 - **No cohort is shown to be better than another.** The differences are what chance alone would give.
 - **Start with paid monthly plans on manual renewal**: 14% of paid expiries, but 35% of revenue exposure.
 
-The synthetic data was built with a real effect of automatic renewal **and** a mix effect, so the example shows why the first comparison should not be trusted alone. More in [findings and recommendations](docs/findings.md).
+More in [findings and recommendations](docs/findings.md).
 
 ## The Power BI report
 
@@ -67,12 +67,16 @@ flowchart LR
 
 ## Validation
 
-| Check (synthetic data) | Result |
-|---|---|
-| Customer expiries, SQL against an independent Python calculation | 507,471 of 507,471 |
-| Monthly KPIs and cohort figures, SQL against Python | 919 of 919 |
-| Power BI figures against PostgreSQL | 7,643 of 7,643 |
-| Automated tests | 57 of 57 |
+Not every check was made on both datasets:
+
+| Check | Synthetic data | KKBox data (private) |
+|---|---|---|
+| Customer expiries, SQL against an independent Python calculation | All: 507,471 of 507,471 | A 5% sample of customers, all matching |
+| Monthly KPIs and cohorts, SQL against Python | 919 of 919 | Not made with this method |
+| Power BI figures against PostgreSQL | 7,643 of 7,643 | All 9,020 exported figures match |
+| Report pages and filters | 6 pages, 7 scenarios | 6 pages, 5 scenarios |
+| Automated tests | 58 of 58 | Not applicable |
+| Churn labels supplied with the source | Generated labels agree, apart from 7 of 21,574 | **Not fully reconciled, cause unknown** |
 
 Details in [validation](docs/validation.md).
 

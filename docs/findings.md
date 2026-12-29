@@ -12,7 +12,7 @@ Each finding states its evidence: **established** in this data, an **association
 
 **3. Which cohorts retain best?** Six-month retention of likely new customers ranges from 53.4% (November 2015) to 59.5% (September 2015). With about 1,000 customers per cohort, differences of this size are expected by chance (chi-square test, p = 0.66). **No cohort is shown to be better than another.**
 
-**4. How does automatic renewal relate to churn?** In February 2017, churn was 20.6% with manual and 3.7% with automatic renewal, a gap of 16.8 points. Among customers with the same plan length, payment status, tenure, payment method and acquisition class it is 7.3 points (95% interval 5.7 to 8.8). 87% of customers had a comparable match. **More than half of the first gap reflects who uses automatic renewal.** *Association.*
+**4. How does automatic renewal relate to churn?** In February 2017, churn was 20.6% with manual and 3.7% with automatic renewal, a gap of 16.8 points over all customers. Only 87% of them can be compared with similar customers of the other renewal type: same plan length, payment status, tenure, payment method and acquisition class. **In that group the gap is 8.9 points before and 7.3 points after matching** (95% interval 5.7 to 8.8). The result describes the matched group only. The two overall numbers, 16.8 and 7.3, should not be compared directly, because most of the drop comes from leaving out customers without a match. *Association.*
 
 **5. Which plans and payment methods churn more?** Free trials under 28 days churn most (43.5%), then plans over 6 months (33.7%). Monthly plans churn least per expiry (5.5%), but they expire far more often, so rates per expiry should not be compared between plan lengths as if they covered the same time. Among paid subscriptions, payment methods 6 (33.2%) and 5 (22.9%) stand out. Method 5 has 5% of expiries and 17% of churn. *Association.*
 
@@ -32,7 +32,7 @@ Each finding states its evidence: **established** in this data, an **association
 |---|---|---|
 | 1 | Start with paid monthly plans on manual renewal | Priority based on established figures |
 | 2 | Contact new customers before their first renewal, on a random half | Timing established. The effect is a hypothesis |
-| 3 | Offer automatic renewal to manual payers in a randomised test. Do not expect the full gap to close | Hypothesis |
+| 3 | Offer automatic renewal to manual payers in a controlled, randomised experiment. The observed gaps do not show what the offer would achieve | Hypothesis |
 | 4 | Send a reminder and a simple way to pay at expiry | Pattern established. The effect is a hypothesis |
 | 5 | Review payment method 5 for failed payments or expired vouchers. The data does not contain the reason | Hypothesis |
 | 6 | Measure win-back offers against a control group, because 15% return without a known campaign | Return rate established. The effect is a hypothesis |

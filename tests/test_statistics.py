@@ -29,9 +29,9 @@ def test_adjustment_removes_a_pure_mix_effect():
             rows += [(plan, kind, int(i < n * rate)) for i in range(n)]
     data = pd.DataFrame(rows, columns=["plan", "renewal_type", "churned"])
     data["everyone"] = 1
-    assert rs.adjusted(data, ["everyone"])[3] == pytest.approx(-0.24)
-    assert rs.adjusted(data, ["plan"])[3] == pytest.approx(0)
-    assert rs.adjusted(data, ["plan"])[6] == pytest.approx(1)
+    assert rs.adjusted(data, ["everyone"])[5] == pytest.approx(-0.24)
+    assert rs.adjusted(data, ["plan"])[5] == pytest.approx(0)
+    assert rs.adjusted(data, ["plan"])[8] == pytest.approx(1)
 
 
 def test_retention_curve_with_censoring():
@@ -40,3 +40,13 @@ def test_retention_curve_with_censoring():
     curve = rs.curve("test", times).set_index(1)[4]
     assert curve[30] == pytest.approx(250 / 300)
     assert curve[60] == pytest.approx(250 / 300 * 150 / 200)
+
+
+def test_adjustment_reports_the_customers_it_covers():
+    # Plan B has only automatic renewal, so its customers cannot be compared
+    rows = [("A", "Manual", int(i < 30)) for i in range(100)] + [("A", "Automatic", int(i < 10)) for i in range(100)]
+    rows += [("B", "Automatic", 0) for _ in range(800)]
+    data = pd.DataFrame(rows, columns=["plan", "renewal_type", "churned"])
+    customers, share, crude, *_ , = rs.adjusted(data, ["plan"])
+    assert (customers, share) == (200, 0.2)
+    assert crude == pytest.approx(-0.2)

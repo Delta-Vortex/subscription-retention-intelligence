@@ -19,7 +19,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Tenure is the observed length of the current subscription. It is too short for customers who joined before January 2015.",
+                    "value": "Tenure is the observed length of the current subscription. It is too short for customers who joined before January 2015. Later points of the return curve use fewer expiry months.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "9pt",
@@ -53,7 +53,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Tenure is the observed length of the current subscription. It is too short for customers who joined before January 2015.'"
+                  "Value": "'Tenure is the observed length of the current subscription. It is too short for customers who joined before January 2015. Later points of the return curve use fewer expiry months.'"
                 }
               }
             }

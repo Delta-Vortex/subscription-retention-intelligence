@@ -42,11 +42,11 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Churn Rate"
+                  "Property": "Churn Rate of Larger Groups"
                 }
               },
-              "queryRef": "_Measures.Churn Rate",
-              "nativeQueryRef": "Churn Rate",
+              "queryRef": "_Measures.Churn Rate of Larger Groups",
+              "nativeQueryRef": "Churn Rate of Larger Groups",
               "displayName": "Churn rate"
             }
           ]
@@ -62,7 +62,7 @@
                     "Entity": "_Measures"
                   }
                 },
-                "Property": "Churn Rate"
+                "Property": "Churn Rate of Larger Groups"
               }
             },
             "direction": "Descending"
@@ -196,7 +196,7 @@
             }
           },
           "selector": {
-            "metadata": "_Measures.Churn Rate"
+            "metadata": "_Measures.Churn Rate of Larger Groups"
           }
         }
       ]

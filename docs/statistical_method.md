@@ -22,7 +22,9 @@ Many groups are compared at once, so a few intervals will miss the true value by
 
 Automatic renewal is much more common with some plans and payment methods, and among customers who have stayed longer. Those customers may stay longer anyway. The check compares automatic and manual renewal only between customers with the same plan length and payment status, then also the same tenure band, payment method and acquisition class.
 
-If the difference shrinks, part of it came from who uses automatic renewal. The comparison only covers customers who have a match with the other renewal type. When few do, the adjusted difference describes that group and not the whole base, so the share is always reported. What remains is still an association, because customers choose their own renewal type. Only a randomised test can show the effect of offering it.
+**The result describes only the customers who have a match with the other renewal type.** The report therefore shows three numbers together: the share of customers compared, their gap before matching, and their gap after matching. Only the last two may be compared with each other. The gap over all customers describes a different, larger group.
+
+If the gap shrinks after matching, part of it came from who uses automatic renewal. What remains is still an association, because customers choose their own renewal type. Only a controlled, randomised experiment can show the effect of offering it.
 
 ## Retention curve
 

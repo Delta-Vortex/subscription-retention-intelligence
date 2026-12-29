@@ -1,0 +1,22 @@
+# Source data and everything calculated from it stay on this computer
+data/
+local/
+*.7z
+*.csv.gz
+
+# Power BI local state and cached data
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+**/.pbi/unappliedChanges.json
+*.pbix
+
+# Python
+__pycache__/
+.pytest_cache/
+.venv/
+
+# Transfer archives
+_transfer/
+
+# Copied Power BI results
+powerbi_export.tsv

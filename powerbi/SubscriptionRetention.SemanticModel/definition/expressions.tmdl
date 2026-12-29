@@ -1,0 +1,5 @@
+/// PostgreSQL server.
+expression PostgresServer = "localhost" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+
+/// retention_demo holds synthetic data. retention_real holds the KKBox data, which must not be published.
+expression PostgresDatabase = "retention_demo" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]

@@ -1,0 +1,29 @@
+/// Subscribers covered on the last day of each month.
+table FactActive
+
+	column month_key
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: month_key
+
+	column segment_key
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: segment_key
+
+	column active
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: active
+
+	partition FactActive = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(PostgresServer, PostgresDatabase),
+				    Data = Source{[Schema = "rpt", Item = "fact_active"]}[Data]
+				in
+				    Data

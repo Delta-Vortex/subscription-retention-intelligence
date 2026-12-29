@@ -1,0 +1,47 @@
+/// Kaplan-Meier retention curves for likely new customers.
+table StatCurve
+
+	column Curve
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Curve
+
+	column Day
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Day
+
+	column 'At risk'
+		dataType: int64
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: At risk
+
+	column Retention
+		dataType: double
+		formatString: 0.0%
+		summarizeBy: none
+		sourceColumn: Retention
+
+	column 'Retention low'
+		dataType: double
+		formatString: 0.0%
+		summarizeBy: none
+		sourceColumn: Retention low
+
+	column 'Retention high'
+		dataType: double
+		formatString: 0.0%
+		summarizeBy: none
+		sourceColumn: Retention high
+
+	partition StatCurve = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(PostgresServer, PostgresDatabase),
+				    Data = Source{[Schema = "rpt", Item = "stat_curve"]}[Data],
+				    Renamed = Table.RenameColumns(Data, {{"curve", "Curve"}, {"day", "Day"}, {"at_risk", "At risk"}, {"retention", "Retention"}, {"ci_low", "Retention low"}, {"ci_high", "Retention high"}})
+				in
+				    Renamed

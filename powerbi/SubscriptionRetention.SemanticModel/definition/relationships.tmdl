@@ -1,0 +1,59 @@
+relationship FactExpiry_DimMonth
+	fromColumn: FactExpiry.month_key
+	toColumn: DimMonth.month_key
+
+relationship FactActive_DimMonth
+	fromColumn: FactActive.month_key
+	toColumn: DimMonth.month_key
+
+relationship FactStart_DimMonth
+	fromColumn: FactStart.month_key
+	toColumn: DimMonth.month_key
+
+relationship FactPayment_DimMonth
+	fromColumn: FactPayment.month_key
+	toColumn: DimMonth.month_key
+
+relationship FactCohort_DimMonth
+	fromColumn: FactCohort.month_key
+	toColumn: DimMonth.month_key
+
+relationship FactReturn_DimMonth
+	fromColumn: FactReturn.month_key
+	toColumn: DimMonth.month_key
+
+relationship FactExpiry_DimSegment
+	fromColumn: FactExpiry.segment_key
+	toColumn: DimSegment.segment_key
+
+relationship FactActive_DimSegment
+	fromColumn: FactActive.segment_key
+	toColumn: DimSegment.segment_key
+
+relationship FactStart_DimSegment
+	fromColumn: FactStart.segment_key
+	toColumn: DimSegment.segment_key
+
+relationship FactPayment_DimSegment
+	fromColumn: FactPayment.segment_key
+	toColumn: DimSegment.segment_key
+
+relationship FactCohort_DimSegment
+	fromColumn: FactCohort.segment_key
+	toColumn: DimSegment.segment_key
+
+relationship FactReturn_DimSegment
+	fromColumn: FactReturn.segment_key
+	toColumn: DimSegment.segment_key
+
+relationship FactExpiry_DimTenure
+	fromColumn: FactExpiry.tenure_month
+	toColumn: DimTenure.tenure_month
+
+relationship FactCohort_DimCohortAge
+	fromColumn: FactCohort.cohort_age
+	toColumn: DimCohortAge.'Months since start'
+
+relationship FactReturn_DimReturnStep
+	fromColumn: FactReturn.return_step
+	toColumn: DimReturnStep.return_step

@@ -1,0 +1,35 @@
+/// First observed purchases, and returns after confirmed churn.
+table FactStart
+
+	column month_key
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: month_key
+
+	column segment_key
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: segment_key
+
+	column new_observed
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: new_observed
+
+	column reactivated
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: reactivated
+
+	partition FactStart = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(PostgresServer, PostgresDatabase),
+				    Data = Source{[Schema = "rpt", Item = "fact_start"]}[Data]
+				in
+				    Data

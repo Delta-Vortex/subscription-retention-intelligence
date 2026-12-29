@@ -1,0 +1,33 @@
+/// Observed time in the current subscription when it expires, in 30-day months.
+table DimTenure
+
+	column tenure_month
+		dataType: int64
+		isKey
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: tenure_month
+
+	column 'Tenure band'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Tenure band
+		sortByColumn: band_order
+
+	column band_order
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: band_order
+
+	partition DimTenure = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(PostgresServer, PostgresDatabase),
+				    Data = Source{[Schema = "rpt", Item = "dim_tenure"]}[Data],
+				    Renamed = Table.RenameColumns(Data, {{"tenure_band", "Tenure band"}})
+				in
+				    Renamed

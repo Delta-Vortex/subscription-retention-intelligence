@@ -1,0 +1,400 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "adjusted",
+  "position": {
+    "x": 332,
+    "y": 480,
+    "z": 12000,
+    "height": 204,
+    "width": 924,
+    "tabOrder": 12000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "StatAdjusted"
+                    }
+                  },
+                  "Property": "Comparison"
+                }
+              },
+              "queryRef": "StatAdjusted.Comparison",
+              "nativeQueryRef": "Comparison"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "StatAdjusted"
+                    }
+                  },
+                  "Property": "Customers compared"
+                }
+              },
+              "queryRef": "StatAdjusted.Customers compared",
+              "nativeQueryRef": "Customers compared",
+              "displayName": "Compared"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "StatAdjusted"
+                    }
+                  },
+                  "Property": "Share of customers"
+                }
+              },
+              "queryRef": "StatAdjusted.Share of customers",
+              "nativeQueryRef": "Share of customers",
+              "displayName": "Share of all"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "StatAdjusted"
+                    }
+                  },
+                  "Property": "Gap before matching"
+                }
+              },
+              "queryRef": "StatAdjusted.Gap before matching",
+              "nativeQueryRef": "Gap before matching"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "StatAdjusted"
+                    }
+                  },
+                  "Property": "Manual churn"
+                }
+              },
+              "queryRef": "StatAdjusted.Manual churn",
+              "nativeQueryRef": "Manual churn",
+              "displayName": "Manual, matched"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "StatAdjusted"
+                    }
+                  },
+                  "Property": "Automatic churn"
+                }
+              },
+              "queryRef": "StatAdjusted.Automatic churn",
+              "nativeQueryRef": "Automatic churn",
+              "displayName": "Automatic, matched"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "StatAdjusted"
+                    }
+                  },
+                  "Property": "Difference"
+                }
+              },
+              "queryRef": "StatAdjusted.Difference",
+              "nativeQueryRef": "Difference",
+              "displayName": "Gap after matching"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "StatAdjusted"
+                    }
+                  },
+                  "Property": "Difference low"
+                }
+              },
+              "queryRef": "StatAdjusted.Difference low",
+              "nativeQueryRef": "Difference low",
+              "displayName": "95% low"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "StatAdjusted"
+                    }
+                  },
+                  "Property": "Difference high"
+                }
+              },
+              "queryRef": "StatAdjusted.Difference high",
+              "nativeQueryRef": "Difference high",
+              "displayName": "95% high"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "StatAdjusted"
+                  }
+                },
+                "Property": "Comparison"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": false
+      }
+    },
+    "objects": {
+      "total": [
+        {
+          "properties": {
+            "totals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "values": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
+                }
+              }
+            },
+            "wordWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "columnHeaders": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
+                }
+              }
+            },
+            "wordWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "autoSizeColumnWidth": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "columnWidth": [
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "216D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "StatAdjusted.Comparison"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "76D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "StatAdjusted.Customers compared"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "72D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "StatAdjusted.Share of customers"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "92D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "StatAdjusted.Gap before matching"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "84D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "StatAdjusted.Manual churn"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "92D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "StatAdjusted.Automatic churn"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "86D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "StatAdjusted.Difference"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "66D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "StatAdjusted.Difference low"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "66D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "StatAdjusted.Difference high"
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Is it the renewal type, or who uses it? Each row describes only the compared customers (last complete month)'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Is it the renewal type, or who uses it? Each row describes only the compared customers (last complete month)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

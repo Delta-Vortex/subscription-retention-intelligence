@@ -1,0 +1,113 @@
+/// Expiring subscriptions, at most one per customer and month, counted by outcome.
+table FactExpiry
+
+	column month_key
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: month_key
+
+	column segment_key
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: segment_key
+
+	column tenure_month
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: tenure_month
+
+	column expiring
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: expiring
+
+	column renewed
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: renewed
+
+	column churned
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: churned
+
+	column not_yet_known
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: not_yet_known
+
+	column cancelled
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: cancelled
+
+	column cancelled_churned
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: cancelled_churned
+
+	column renewed_before_month
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: renewed_before_month
+
+	column free_to_paid
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: free_to_paid
+
+	column later_returned
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: later_returned
+
+	column tenure_days
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: tenure_days
+
+	column churned_with_exposure
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: churned_with_exposure
+
+	column churned_paid_in_spell
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: churned_paid_in_spell
+
+	column churned_from_opening_base
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: churned_from_opening_base
+
+	column churned_exposure
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: churned_exposure
+
+	partition FactExpiry = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(PostgresServer, PostgresDatabase),
+				    Data = Source{[Schema = "rpt", Item = "fact_expiry"]}[Data]
+				in
+				    Data

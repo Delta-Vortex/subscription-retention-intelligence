@@ -1,0 +1,362 @@
+/// All report measures.
+table _Measures
+
+	/// States whether the data is synthetic or real.
+	measure 'Data Notice' = MAX ( DataSource[label] )
+		isHidden
+		displayFolder: 0 Labels
+
+	/// Subscribers whose subscription expired, counted once per month. Only months with a complete 30-day window.
+	measure 'Expiring Subscribers' = CALCULATE ( SUM ( FactExpiry[expiring] ), KEEPFILTERS ( DimMonth[is_measurable] = TRUE () ) )
+		formatString: #,0
+		displayFolder: 2 Retention
+
+	/// Expired without a new subscription within 30 days. Counted in the month of expiry. Across months, a customer who returns and leaves again counts once for each departure.
+	measure 'Churned Subscribers' = CALCULATE ( SUM ( FactExpiry[churned] ), KEEPFILTERS ( DimMonth[is_measurable] = TRUE () ) )
+		formatString: #,0
+		displayFolder: 2 Retention
+
+	/// Bought a new subscription before, or at most 30 days after, the expiry.
+	measure 'Renewed Subscribers' = CALCULATE ( SUM ( FactExpiry[renewed] ), KEEPFILTERS ( DimMonth[is_measurable] = TRUE () ) )
+		formatString: #,0
+		displayFolder: 2 Retention
+
+	/// Confirmed churners divided by eligible expiring subscribers.
+	measure 'Churn Rate' = DIVIDE ( [Churned Subscribers], [Expiring Subscribers] )
+		formatString: 0.0%
+		displayFolder: 2 Retention
+
+	/// Churn rate, shown only for groups with at least 100 expiring subscribers, because very small groups give unreliable rates.
+	measure 'Churn Rate of Larger Groups' = IF ( [Expiring Subscribers] >= 100, [Churn Rate] )
+		formatString: 0.0%
+		displayFolder: 2 Retention
+
+	/// Renewed subscribers divided by eligible expiring subscribers. Always 100% minus the churn rate.
+	measure 'Renewal Rate' = DIVIDE ( [Renewed Subscribers], [Expiring Subscribers] )
+		formatString: 0.0%
+		displayFolder: 2 Retention
+
+	/// Subscribers active on the last day of the month before. Added up over the selected months.
+	measure 'Opening Subscribers' =
+			SUMX (
+			    CALCULATETABLE ( VALUES ( DimMonth[month_start] ), KEEPFILTERS ( DimMonth[is_measurable] = TRUE () ) ),
+			    VAR PriorStart = EDATE ( DimMonth[month_start], -1 )
+			    RETURN
+			        CALCULATE ( SUM ( FactActive[active] ), REMOVEFILTERS ( DimMonth ), DimMonth[month_start] = PriorStart )
+			)
+		formatString: #,0
+		isHidden
+		displayFolder: 2 Retention
+
+	/// Churned subscribers who were active on the last day of the month before.
+	measure 'Churned Opening Subscribers' = CALCULATE ( SUM ( FactExpiry[churned_from_opening_base] ), KEEPFILTERS ( DimMonth[is_measurable] = TRUE () ), KEEPFILTERS ( DimMonth[month_key] > 201501 ), REMOVEFILTERS ( DimTenure ) )
+		formatString: #,0
+		isHidden
+		displayFolder: 2 Retention
+
+	/// Average monthly share of all subscribers, including those with nothing due, who did not churn.
+	measure 'Subscriber Retention Rate' =
+			VAR Opening = [Opening Subscribers]
+			RETURN
+			    IF ( Opening > 0, 1 - DIVIDE ( [Churned Opening Subscribers], Opening ) )
+		formatString: 0.0%
+		displayFolder: 2 Retention
+
+	/// Expired without a renewal so far, but the 30-day window is not complete. Not counted as churn.
+	measure 'Not Yet Known Subscribers' = SUM ( FactExpiry[not_yet_known] )
+		formatString: #,0
+		displayFolder: 2 Retention
+
+	/// Sensitivity check: leaves out subscriptions already renewed before the expiry month began.
+	measure 'Churn Rate Without Prepaid' =
+			DIVIDE (
+			    [Churned Subscribers],
+			    [Expiring Subscribers] - CALCULATE ( SUM ( FactExpiry[renewed_before_month] ), KEEPFILTERS ( DimMonth[is_measurable] = TRUE () ) )
+			)
+		formatString: 0.0%
+		displayFolder: 2 Retention
+
+	/// Churn rate of the same months one year earlier.
+	measure 'Churn Rate Same Month Last Year' =
+			VAR Months = CALCULATETABLE ( VALUES ( DimMonth[month_start] ), KEEPFILTERS ( DimMonth[is_measurable] = TRUE () ) )
+			VAR LastYearStarts = SELECTCOLUMNS ( Months, "Start", EDATE ( DimMonth[month_start], -12 ) )
+			RETURN
+			    CALCULATE ( [Churn Rate], REMOVEFILTERS ( DimMonth ), TREATAS ( LastYearStarts, DimMonth[month_start] ) )
+		formatString: 0.0%
+		displayFolder: 2 Retention
+
+	/// Change from the same months one year earlier, in percentage points. Uses only months that are complete in both years.
+	measure 'Churn Rate Change' =
+			VAR CompleteStarts = CALCULATETABLE ( VALUES ( DimMonth[month_start] ), REMOVEFILTERS ( DimMonth ), DimMonth[is_measurable] = TRUE () )
+			VAR ComparableStarts = FILTER ( VALUES ( DimMonth[month_start] ), EDATE ( DimMonth[month_start], -12 ) IN CompleteStarts )
+			VAR CurrentRate = CALCULATE ( [Churn Rate], ComparableStarts )
+			VAR LastYearRate = [Churn Rate Same Month Last Year]
+			RETURN
+			    IF ( NOT ISBLANK ( CurrentRate ) && NOT ISBLANK ( LastYearRate ), CurrentRate - LastYearRate )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 2 Retention
+
+	/// Subscribers covered on the last day of the last selected month.
+	measure 'Active Subscribers' =
+			VAR LastMonth = MAX ( DimMonth[month_key] )
+			RETURN
+			    CALCULATE ( SUM ( FactActive[active] ), DimMonth[month_key] = LastMonth )
+		formatString: #,0
+		displayFolder: 1 Subscribers
+
+	/// First purchase seen in the data. Not proof of acquisition.
+	measure 'New Observed Subscribers' = SUM ( FactStart[new_observed] )
+		formatString: #,0
+		displayFolder: 1 Subscribers
+
+	/// First observed purchase at most 30 days after registration.
+	measure 'Likely New Subscribers' = CALCULATE ( [New Observed Subscribers], KEEPFILTERS ( DimSegment[Acquisition class] = "Likely new" ) )
+		formatString: #,0
+		displayFolder: 1 Subscribers
+
+	/// Bought again after confirmed churn. Counted in the month of return.
+	measure 'Reactivated Subscribers' = SUM ( FactStart[reactivated] )
+		formatString: #,0
+		displayFolder: 1 Subscribers
+
+	/// Expiring subscribers who had actively cancelled.
+	measure 'Cancelled Expiries' = CALCULATE ( SUM ( FactExpiry[cancelled] ), KEEPFILTERS ( DimMonth[is_measurable] = TRUE () ) )
+		formatString: #,0
+		displayFolder: 3 Lifecycle
+
+	/// Share of cancelled subscriptions that became confirmed churn. The others came back within 30 days.
+	measure 'Churn Rate After Cancellation' = DIVIDE ( CALCULATE ( SUM ( FactExpiry[cancelled_churned] ), KEEPFILTERS ( DimMonth[is_measurable] = TRUE () ) ), [Cancelled Expiries] )
+		formatString: 0.0%
+		displayFolder: 3 Lifecycle
+
+	/// Share of churned subscribers who never actively cancelled and simply did not renew.
+	measure 'Churn Without Cancellation %' = DIVIDE ( [Churned Subscribers] - CALCULATE ( SUM ( FactExpiry[cancelled_churned] ), KEEPFILTERS ( DimMonth[is_measurable] = TRUE () ) ), [Churned Subscribers] )
+		formatString: 0.0%
+		displayFolder: 3 Lifecycle
+
+	/// Average observed length of the current subscription at expiry, in 30-day months. Too short for customers who joined before the data starts.
+	measure 'Average Observed Tenure' = DIVIDE ( CALCULATE ( SUM ( FactExpiry[tenure_days] ), KEEPFILTERS ( DimMonth[is_measurable] = TRUE () ) ), [Expiring Subscribers] ) / 30
+		formatString: 0.0
+		displayFolder: 3 Lifecycle
+
+	/// Share of expiring free periods followed by a paid subscription within 30 days.
+	measure 'Free To Paid Rate' =
+			DIVIDE (
+			    CALCULATE ( SUM ( FactExpiry[free_to_paid] ), KEEPFILTERS ( DimMonth[is_measurable] = TRUE () ), KEEPFILTERS ( DimSegment[Paid or free] = "Free" ) ),
+			    CALCULATE ( SUM ( FactExpiry[expiring] ), KEEPFILTERS ( DimMonth[is_measurable] = TRUE () ), KEEPFILTERS ( DimSegment[Paid or free] = "Free" ) )
+			)
+		formatString: 0.0%
+		displayFolder: 3 Lifecycle
+
+	/// Share of churned subscribers who returned within the given number of days after expiry. Only expiry months with enough time to observe it.
+	measure 'Returned Within Period' =
+			VAR Days = MAX ( DimReturnStep[Days since expiry] )
+			VAR Cutoff = CALCULATE ( MAX ( DimMonth[month_end] ), REMOVEFILTERS () )
+			VAR CompleteMonths = CALCULATETABLE ( FILTER ( VALUES ( DimMonth[month_key] ), CALCULATE ( MAX ( DimMonth[month_end] ) ) + Days <= Cutoff ), KEEPFILTERS ( DimMonth[is_measurable] = TRUE () ) )
+			VAR Churned = CALCULATE ( [Churned Subscribers], CompleteMonths, REMOVEFILTERS ( DimReturnStep ), REMOVEFILTERS ( DimTenure ) )
+			VAR Returned = CALCULATE ( SUM ( FactReturn[returned] ), CompleteMonths, REMOVEFILTERS ( DimReturnStep ), DimReturnStep[Days since expiry] <= Days )
+			RETURN
+			    IF ( Churned > 0, DIVIDE ( Returned + 0, Churned ) )
+		formatString: 0.0%
+		displayFolder: 3 Lifecycle
+
+	/// Share of churned subscribers who returned within 180 days after expiry. Only expiry months with 180 observed days.
+	measure 'Returned Within 180 Days' =
+			VAR Days = 180
+			VAR Cutoff = CALCULATE ( MAX ( DimMonth[month_end] ), REMOVEFILTERS () )
+			VAR CompleteMonths = CALCULATETABLE ( FILTER ( VALUES ( DimMonth[month_key] ), CALCULATE ( MAX ( DimMonth[month_end] ) ) + Days <= Cutoff ), KEEPFILTERS ( DimMonth[is_measurable] = TRUE () ) )
+			VAR Churned = CALCULATE ( [Churned Subscribers], CompleteMonths, REMOVEFILTERS ( DimReturnStep ), REMOVEFILTERS ( DimTenure ) )
+			VAR Returned = CALCULATE ( SUM ( FactReturn[returned] ), CompleteMonths, REMOVEFILTERS ( DimReturnStep ), DimReturnStep[Days since expiry] <= Days )
+			RETURN
+			    IF ( Churned > 0, DIVIDE ( Returned + 0, Churned ) )
+		formatString: 0.0%
+		displayFolder: 3 Lifecycle
+
+	/// Customers by month of first observed purchase.
+	measure 'Cohort Size' = CALCULATE ( SUM ( FactCohort[cohort_size] ), DimCohortAge[Months since start] = 0 )
+		formatString: #,0
+		displayFolder: 4 Cohorts
+
+	/// Share of the cohort without confirmed churn, 30n + 15 days after the first purchase. Blank until the whole cohort can be observed.
+	measure 'Cohort Retention' = IF ( HASONEVALUE ( DimCohortAge[Months since start] ), DIVIDE ( SUM ( FactCohort[retained] ), SUM ( FactCohort[cohort_size] ) ) )
+		formatString: 0.0%
+		displayFolder: 4 Cohorts
+
+	/// Cohort retention at month 1. Over several cohorts, only those observed for that long.
+	measure 'Month 1 Retention' = CALCULATE ( [Cohort Retention], DimCohortAge[Months since start] = 1 )
+		formatString: 0.0%
+		displayFolder: 4 Cohorts
+
+	/// Cohort retention at month 3. Over several cohorts, only those observed for that long.
+	measure 'Month 3 Retention' = CALCULATE ( [Cohort Retention], DimCohortAge[Months since start] = 3 )
+		formatString: 0.0%
+		displayFolder: 4 Cohorts
+
+	/// Cohort retention at month 6. Over several cohorts, only those observed for that long.
+	measure 'Month 6 Retention' = CALCULATE ( [Cohort Retention], DimCohortAge[Months since start] = 6 )
+		formatString: 0.0%
+		displayFolder: 4 Cohorts
+
+	/// Cohort retention at month 12. Over several cohorts, only those observed for that long.
+	measure 'Month 12 Retention' = CALCULATE ( [Cohort Retention], DimCohortAge[Months since start] = 12 )
+		formatString: 0.0%
+		displayFolder: 4 Cohorts
+
+	/// Cell colour in the cohort table.
+	measure 'Heatmap Colour' =
+			VAR RetentionValue = [Cohort Retention]
+			RETURN
+			    SWITCH ( TRUE (), ISBLANK ( RetentionValue ), BLANK (), RetentionValue >= 0.9, "#1F5FA8", RetentionValue >= 0.8, "#3F78B8", RetentionValue >= 0.7, "#6394C8", RetentionValue >= 0.6, "#8AB0D8", RetentionValue >= 0.5, "#B0CAE5", RetentionValue >= 0.4, "#D0E0F0", "#EAF1F8" )
+		isHidden
+		displayFolder: 0 Labels
+
+	/// Text colour in the cohort table.
+	measure 'Heatmap Text Colour' = IF ( [Cohort Retention] >= 0.8, "#FFFFFF", "#1B2733" )
+		isHidden
+		displayFolder: 0 Labels
+
+	/// Payments in New Taiwan Dollars (NTD). Not recognised revenue.
+	measure 'Payments Received' = SUM ( FactPayment[amount] )
+		formatString: #,0
+		displayFolder: 5 Commercial
+
+	/// Payments divided by paying subscribers, counted per month (NTD).
+	measure 'Average Payment per Subscriber' = DIVIDE ( [Payments Received], SUM ( FactPayment[payers] ) )
+		formatString: #,0.0
+		displayFolder: 5 Commercial
+
+	/// All observed payments up to the last selected month (NTD). Historical spending, not lifetime value.
+	measure 'Customer Revenue to Date' =
+			VAR LastMonth = MAX ( DimMonth[month_key] )
+			RETURN
+			    CALCULATE ( [Payments Received], REMOVEFILTERS ( DimMonth ), DimMonth[month_key] <= LastMonth )
+		formatString: #,0
+		displayFolder: 5 Commercial
+
+	/// Last valid payment of churned subscribers, scaled to 30 days (NTD). Not guaranteed lost revenue, recurring revenue or lifetime value.
+	measure 'Revenue Exposure' = CALCULATE ( SUM ( FactExpiry[churned_exposure] ), KEEPFILTERS ( DimMonth[is_measurable] = TRUE () ) )
+		formatString: #,0
+		displayFolder: 5 Commercial
+
+	/// Average 30-day exposure of churned subscribers with a paid plan of known length (NTD).
+	measure 'Exposure per Churned Subscriber' = DIVIDE ( [Revenue Exposure], CALCULATE ( SUM ( FactExpiry[churned_with_exposure] ), KEEPFILTERS ( DimMonth[is_measurable] = TRUE () ) ) )
+		formatString: #,0.0
+		displayFolder: 5 Commercial
+
+	/// Payments made during the subscriptions that ended in churn (NTD). Money already received.
+	measure 'Past Payments of Churned' = CALCULATE ( SUM ( FactExpiry[churned_paid_in_spell] ), KEEPFILTERS ( DimMonth[is_measurable] = TRUE () ) )
+		formatString: #,0
+		displayFolder: 5 Commercial
+
+	/// Part of the exposure in the current selection.
+	measure 'Share of Exposure' = DIVIDE ( [Revenue Exposure], CALCULATE ( [Revenue Exposure], ALLSELECTED ( DimSegment ) ) )
+		formatString: 0.0%
+		displayFolder: 5 Commercial
+
+	/// Churn rate of the whole selection, used as a reference for each segment.
+	measure 'Reference Churn Rate' = CALCULATE ( [Churn Rate], ALLSELECTED ( DimSegment ) )
+		formatString: 0.0%
+		isHidden
+		displayFolder: 5 Commercial
+
+	/// Churned subscribers above what the average churn rate of the selection would give. Shows concentration, not what can be saved.
+	measure 'Churn Above Average' = IF ( NOT ISBLANK ( [Churn Rate] ), [Churned Subscribers] - [Expiring Subscribers] * [Reference Churn Rate] )
+		formatString: #,0
+		displayFolder: 5 Commercial
+
+	/// Illustrative reduction in churn. 10% unless one other value is chosen.
+	measure 'Selected Reduction' = SELECTEDVALUE ( ChurnReduction[Reduction], 0.1 )
+		formatString: 0%
+		isHidden
+		displayFolder: 5 Commercial
+
+	/// Exposure multiplied by the chosen reduction (NTD). An illustration, not a forecast.
+	measure 'Illustrative Exposure Retained' = [Revenue Exposure] * [Selected Reduction]
+		formatString: #,0
+		displayFolder: 5 Commercial
+
+	/// Active Subscribers as short text for cards.
+	measure 'Active Subscribers (card)' =
+			VAR v = [Active Subscribers]
+			RETURN
+			    IF ( ISBLANK ( v ), "No data", IF ( ABS ( v ) >= 1000000, FORMAT ( v / 1000000, "#,0.00", "en-GB" ) & "M", IF ( ABS ( v ) >= 100000, FORMAT ( v / 1000, "#,0", "en-GB" ) & "K", FORMAT ( v, "#,0", "en-GB" ) ) ) )
+		isHidden
+		displayFolder: 0 Labels
+
+	/// New Observed Subscribers as short text for cards.
+	measure 'New Observed Subscribers (card)' =
+			VAR v = [New Observed Subscribers]
+			RETURN
+			    IF ( ISBLANK ( v ), "No data", IF ( ABS ( v ) >= 1000000, FORMAT ( v / 1000000, "#,0.00", "en-GB" ) & "M", IF ( ABS ( v ) >= 100000, FORMAT ( v / 1000, "#,0", "en-GB" ) & "K", FORMAT ( v, "#,0", "en-GB" ) ) ) )
+		isHidden
+		displayFolder: 0 Labels
+
+	/// Churned Subscribers as short text for cards.
+	measure 'Churned Subscribers (card)' =
+			VAR v = [Churned Subscribers]
+			RETURN
+			    IF ( ISBLANK ( v ), "No data", IF ( ABS ( v ) >= 1000000, FORMAT ( v / 1000000, "#,0.00", "en-GB" ) & "M", IF ( ABS ( v ) >= 100000, FORMAT ( v / 1000, "#,0", "en-GB" ) & "K", FORMAT ( v, "#,0", "en-GB" ) ) ) )
+		isHidden
+		displayFolder: 0 Labels
+
+	/// Reactivated Subscribers as short text for cards.
+	measure 'Reactivated Subscribers (card)' =
+			VAR v = [Reactivated Subscribers]
+			RETURN
+			    IF ( ISBLANK ( v ), "No data", IF ( ABS ( v ) >= 1000000, FORMAT ( v / 1000000, "#,0.00", "en-GB" ) & "M", IF ( ABS ( v ) >= 100000, FORMAT ( v / 1000, "#,0", "en-GB" ) & "K", FORMAT ( v, "#,0", "en-GB" ) ) ) )
+		isHidden
+		displayFolder: 0 Labels
+
+	/// Revenue Exposure as short text for cards.
+	measure 'Revenue Exposure (card)' =
+			VAR v = [Revenue Exposure]
+			RETURN
+			    IF ( ISBLANK ( v ), "No data", IF ( ABS ( v ) >= 1000000, FORMAT ( v / 1000000, "#,0.00", "en-GB" ) & "M", IF ( ABS ( v ) >= 100000, FORMAT ( v / 1000, "#,0", "en-GB" ) & "K", FORMAT ( v, "#,0", "en-GB" ) ) ) )
+		isHidden
+		displayFolder: 0 Labels
+
+	/// Customer Revenue to Date as short text for cards.
+	measure 'Customer Revenue to Date (card)' =
+			VAR v = [Customer Revenue to Date]
+			RETURN
+			    IF ( ISBLANK ( v ), "No data", IF ( ABS ( v ) >= 1000000, FORMAT ( v / 1000000, "#,0.00", "en-GB" ) & "M", IF ( ABS ( v ) >= 100000, FORMAT ( v / 1000, "#,0", "en-GB" ) & "K", FORMAT ( v, "#,0", "en-GB" ) ) ) )
+		isHidden
+		displayFolder: 0 Labels
+
+	/// Past Payments of Churned as short text for cards.
+	measure 'Past Payments of Churned (card)' =
+			VAR v = [Past Payments of Churned]
+			RETURN
+			    IF ( ISBLANK ( v ), "No data", IF ( ABS ( v ) >= 1000000, FORMAT ( v / 1000000, "#,0.00", "en-GB" ) & "M", IF ( ABS ( v ) >= 100000, FORMAT ( v / 1000, "#,0", "en-GB" ) & "K", FORMAT ( v, "#,0", "en-GB" ) ) ) )
+		isHidden
+		displayFolder: 0 Labels
+
+	/// Illustrative Exposure Retained as short text for cards.
+	measure 'Illustrative Exposure Retained (card)' =
+			VAR v = [Illustrative Exposure Retained]
+			RETURN
+			    IF ( ISBLANK ( v ), "No data", IF ( ABS ( v ) >= 1000000, FORMAT ( v / 1000000, "#,0.00", "en-GB" ) & "M", IF ( ABS ( v ) >= 100000, FORMAT ( v / 1000, "#,0", "en-GB" ) & "K", FORMAT ( v, "#,0", "en-GB" ) ) ) )
+		isHidden
+		displayFolder: 0 Labels
+
+	/// Exposure per Churned Subscriber as short text for cards.
+	measure 'Exposure per Churned Subscriber (card)' =
+			VAR v = [Exposure per Churned Subscriber]
+			RETURN
+			    IF ( ISBLANK ( v ), "No data", IF ( ABS ( v ) >= 1000000, FORMAT ( v / 1000000, "#,0.00", "en-GB" ) & "M", IF ( ABS ( v ) >= 100000, FORMAT ( v / 1000, "#,0", "en-GB" ) & "K", FORMAT ( v, "#,0", "en-GB" ) ) ) )
+		isHidden
+		displayFolder: 0 Labels
+
+	column Placeholder
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Placeholder
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Placeholder = text], {})
+				in
+				    Source

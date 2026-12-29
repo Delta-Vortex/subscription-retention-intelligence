@@ -1,0 +1,91 @@
+/// Automatic against manual renewal, for the customers who have a comparable match.
+table StatAdjusted
+
+	column sort_order
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: sort_order
+
+	column Comparison
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Comparison
+		sortByColumn: sort_order
+
+	column 'Customers compared'
+		dataType: int64
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: Customers compared
+
+	column 'Share of customers'
+		dataType: double
+		formatString: 0%
+		summarizeBy: none
+		sourceColumn: Share of customers
+
+	column 'Gap before matching'
+		dataType: double
+		formatString: +0.0%;-0.0%;0.0%
+		summarizeBy: none
+		sourceColumn: Gap before matching
+
+	column 'Manual churn'
+		dataType: double
+		formatString: 0.0%
+		summarizeBy: none
+		sourceColumn: Manual churn
+
+	column 'Automatic churn'
+		dataType: double
+		formatString: 0.0%
+		summarizeBy: none
+		sourceColumn: Automatic churn
+
+	column Difference
+		dataType: double
+		formatString: +0.0%;-0.0%;0.0%
+		summarizeBy: none
+		sourceColumn: Difference
+
+	column 'Difference low'
+		dataType: double
+		formatString: +0.0%;-0.0%;0.0%
+		summarizeBy: none
+		sourceColumn: Difference low
+
+	column 'Difference high'
+		dataType: double
+		formatString: +0.0%;-0.0%;0.0%
+		summarizeBy: none
+		sourceColumn: Difference high
+
+	column 'Relative risk'
+		dataType: double
+		formatString: 0.00
+		summarizeBy: none
+		sourceColumn: Relative risk
+
+	column 'Risk low'
+		dataType: double
+		formatString: 0.00
+		summarizeBy: none
+		sourceColumn: Risk low
+
+	column 'Risk high'
+		dataType: double
+		formatString: 0.00
+		summarizeBy: none
+		sourceColumn: Risk high
+
+	partition StatAdjusted = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(PostgresServer, PostgresDatabase),
+				    Data = Source{[Schema = "rpt", Item = "stat_adjusted"]}[Data],
+				    Renamed = Table.RenameColumns(Data, {{"method", "Comparison"}, {"customers", "Customers compared"}, {"share_of_customers", "Share of customers"}, {"crude_difference", "Gap before matching"}, {"manual_rate", "Manual churn"}, {"automatic_rate", "Automatic churn"}, {"difference", "Difference"}, {"diff_low", "Difference low"}, {"diff_high", "Difference high"}, {"relative_risk", "Relative risk"}, {"rr_low", "Risk low"}, {"rr_high", "Risk high"}})
+				in
+				    Renamed

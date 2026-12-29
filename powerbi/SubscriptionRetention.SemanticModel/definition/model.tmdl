@@ -1,0 +1,29 @@
+model Model
+	culture: en-GB
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-GB
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+ref table DimMonth
+ref table DimSegment
+ref table DimTenure
+ref table DimCohortAge
+ref table DimReturnStep
+ref table FactExpiry
+ref table FactActive
+ref table FactStart
+ref table FactPayment
+ref table FactCohort
+ref table FactReturn
+ref table StatSegment
+ref table StatAdjusted
+ref table StatCurve
+ref table DataQuality
+ref table Finding
+ref table DataSource
+ref table ChurnReduction
+ref table _Measures

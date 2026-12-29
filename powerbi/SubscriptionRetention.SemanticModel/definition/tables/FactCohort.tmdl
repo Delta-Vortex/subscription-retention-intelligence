@@ -1,0 +1,41 @@
+/// Cohort size and customers without confirmed churn, by months since start. Only complete cells.
+table FactCohort
+
+	column month_key
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: month_key
+
+	column segment_key
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: segment_key
+
+	column cohort_age
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: cohort_age
+
+	column cohort_size
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: cohort_size
+
+	column retained
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: retained
+
+	partition FactCohort = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(PostgresServer, PostgresDatabase),
+				    Data = Source{[Schema = "rpt", Item = "fact_cohort"]}[Data]
+				in
+				    Data

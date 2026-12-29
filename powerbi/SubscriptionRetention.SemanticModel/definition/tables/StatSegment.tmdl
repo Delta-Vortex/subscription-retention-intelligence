@@ -1,0 +1,95 @@
+/// Churn by group in the last complete month, with 95% intervals. Each customer counts once.
+table StatSegment
+
+	column Dimension
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Dimension
+
+	column Group
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Group
+
+	column sort_order
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: sort_order
+
+	column Customers
+		dataType: int64
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: Customers
+
+	column Churned
+		dataType: int64
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: Churned
+
+	column 'Churn rate in month'
+		dataType: double
+		formatString: 0.0%
+		summarizeBy: none
+		sourceColumn: Churn rate in month
+
+	column 'CI low'
+		dataType: double
+		formatString: 0.0%
+		summarizeBy: none
+		sourceColumn: CI low
+
+	column 'CI high'
+		dataType: double
+		formatString: 0.0%
+		summarizeBy: none
+		sourceColumn: CI high
+
+	column Difference
+		dataType: double
+		formatString: +0.0%;-0.0%;0.0%
+		summarizeBy: none
+		sourceColumn: Difference
+
+	column 'Difference low'
+		dataType: double
+		formatString: +0.0%;-0.0%;0.0%
+		summarizeBy: none
+		sourceColumn: Difference low
+
+	column 'Difference high'
+		dataType: double
+		formatString: +0.0%;-0.0%;0.0%
+		summarizeBy: none
+		sourceColumn: Difference high
+
+	column 'Relative risk'
+		dataType: double
+		formatString: 0.00
+		summarizeBy: none
+		sourceColumn: Relative risk
+
+	column 'Risk low'
+		dataType: double
+		formatString: 0.00
+		summarizeBy: none
+		sourceColumn: Risk low
+
+	column 'Risk high'
+		dataType: double
+		formatString: 0.00
+		summarizeBy: none
+		sourceColumn: Risk high
+
+	partition StatSegment = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(PostgresServer, PostgresDatabase),
+				    Data = Source{[Schema = "rpt", Item = "stat_segment"]}[Data],
+				    Renamed = Table.RenameColumns(Data, {{"dimension", "Dimension"}, {"segment", "Group"}, {"customers", "Customers"}, {"churned", "Churned"}, {"churn_rate", "Churn rate in month"}, {"ci_low", "CI low"}, {"ci_high", "CI high"}, {"difference", "Difference"}, {"diff_low", "Difference low"}, {"diff_high", "Difference high"}, {"relative_risk", "Relative risk"}, {"rr_low", "Risk low"}, {"rr_high", "Risk high"}})
+				in
+				    Renamed

@@ -1,0 +1,35 @@
+/// Findings and recommendations calculated from the loaded data. They do not change with the filters.
+table Finding
+
+	column sort_order
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: sort_order
+
+	column Section
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Section
+
+	column 'Finding text'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Finding text
+		sortByColumn: sort_order
+
+	column Basis
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Basis
+
+	partition Finding = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(PostgresServer, PostgresDatabase),
+				    Data = Source{[Schema = "rpt", Item = "finding"]}[Data],
+				    Renamed = Table.RenameColumns(Data, {{"section", "Section"}, {"body", "Finding text"}, {"basis", "Basis"}})
+				in
+				    Renamed

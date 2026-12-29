@@ -1,0 +1,73 @@
+/// Every combination of customer and subscription attributes that occurs. No customer identifiers.
+table DimSegment
+
+	column segment_key
+		dataType: int64
+		isKey
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: segment_key
+
+	column payment_method_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: payment_method_id
+
+	column PlanOrder
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: PlanOrder
+
+	column 'Acquisition class'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Acquisition class
+
+	column 'Paid or free'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Paid or free
+
+	column 'Plan length'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Plan length
+		sortByColumn: PlanOrder
+
+	column 'Renewal type'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Renewal type
+
+	column 'Registration channel'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Registration channel
+
+	column 'Age band'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Age band
+
+	column 'Payment method'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Payment method
+		sortByColumn: payment_method_id
+
+	partition DimSegment = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(PostgresServer, PostgresDatabase),
+				    Data = Source{[Schema = "rpt", Item = "dim_segment"]}[Data],
+				    Renamed = Table.RenameColumns(Data, {{"acquisition_class", "Acquisition class"}, {"payment_status", "Paid or free"}, {"plan_group", "Plan length"}, {"renewal_type", "Renewal type"}, {"registration_channel", "Registration channel"}, {"age_band", "Age band"}}),
+				    Method = Table.AddColumn(Renamed, "Payment method", each "Method " & Text.From([payment_method_id]), type text),
+				    PlanOrder = Table.AddColumn(Method, "PlanOrder", each List.PositionOf({"Under 28 days", "Monthly", "2-3 months", "4-6 months", "Over 6 months", "Unknown length"}, [Plan length]), Int64.Type)
+				in
+				    PlanOrder

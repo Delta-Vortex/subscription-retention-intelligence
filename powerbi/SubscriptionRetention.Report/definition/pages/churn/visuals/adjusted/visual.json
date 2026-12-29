@@ -1,0 +1,246 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "adjusted",
+  "position": {
+    "x": 332,
+    "y": 480,
+    "z": 12000,
+    "height": 204,
+    "width": 924,
+    "tabOrder": 12000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "StatAdjusted"
+                    }
+                  },
+                  "Property": "Comparison"
+                }
+              },
+              "queryRef": "StatAdjusted.Comparison",
+              "nativeQueryRef": "Comparison"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "StatAdjusted"
+                    }
+                  },
+                  "Property": "Customers compared"
+                }
+              },
+              "queryRef": "StatAdjusted.Customers compared",
+              "nativeQueryRef": "Customers compared"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "StatAdjusted"
+                    }
+                  },
+                  "Property": "Manual churn"
+                }
+              },
+              "queryRef": "StatAdjusted.Manual churn",
+              "nativeQueryRef": "Manual churn"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "StatAdjusted"
+                    }
+                  },
+                  "Property": "Automatic churn"
+                }
+              },
+              "queryRef": "StatAdjusted.Automatic churn",
+              "nativeQueryRef": "Automatic churn"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "StatAdjusted"
+                    }
+                  },
+                  "Property": "Difference"
+                }
+              },
+              "queryRef": "StatAdjusted.Difference",
+              "nativeQueryRef": "Difference"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "StatAdjusted"
+                    }
+                  },
+                  "Property": "Difference low"
+                }
+              },
+              "queryRef": "StatAdjusted.Difference low",
+              "nativeQueryRef": "Difference low",
+              "displayName": "95% low"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "StatAdjusted"
+                    }
+                  },
+                  "Property": "Difference high"
+                }
+              },
+              "queryRef": "StatAdjusted.Difference high",
+              "nativeQueryRef": "Difference high",
+              "displayName": "95% high"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "StatAdjusted"
+                    }
+                  },
+                  "Property": "Relative risk"
+                }
+              },
+              "queryRef": "StatAdjusted.Relative risk",
+              "nativeQueryRef": "Relative risk"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "StatAdjusted"
+                  }
+                },
+                "Property": "Comparison"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": false
+      }
+    },
+    "objects": {
+      "total": [
+        {
+          "properties": {
+            "totals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "values": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
+                }
+              }
+            },
+            "wordWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "columnHeaders": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
+                }
+              }
+            },
+            "wordWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Is it the renewal type, or who uses it? Automatic against manual renewal, comparing similar customers (last complete month)'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Is it the renewal type, or who uses it? Automatic against manual renewal, comparing similar customers (last complete month)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

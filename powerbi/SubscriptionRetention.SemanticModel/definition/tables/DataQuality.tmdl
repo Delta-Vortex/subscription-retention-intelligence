@@ -1,0 +1,36 @@
+/// Issues found in the source and how they are treated.
+table DataQuality
+
+	column sort_order
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: sort_order
+
+	column Check
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Check
+		sortByColumn: sort_order
+
+	column Rows
+		dataType: int64
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: Rows
+
+	column Treatment
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Treatment
+
+	partition DataQuality = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(PostgresServer, PostgresDatabase),
+				    Data = Source{[Schema = "rpt", Item = "data_quality"]}[Data],
+				    Renamed = Table.RenameColumns(Data, {{"check_name", "Check"}, {"row_count", "Rows"}, {"treatment", "Treatment"}})
+				in
+				    Renamed

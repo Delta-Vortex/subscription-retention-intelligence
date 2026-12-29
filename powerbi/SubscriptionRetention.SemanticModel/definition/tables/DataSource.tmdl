@@ -1,0 +1,23 @@
+/// Whether the report shows synthetic or real data.
+table DataSource
+
+	column is_synthetic
+		dataType: boolean
+		isHidden
+		summarizeBy: none
+		sourceColumn: is_synthetic
+
+	column label
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: label
+
+	partition DataSource = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(PostgresServer, PostgresDatabase),
+				    Data = Source{[Schema = "rpt", Item = "data_source"]}[Data]
+				in
+				    Data

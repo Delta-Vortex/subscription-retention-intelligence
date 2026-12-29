@@ -1,0 +1,5 @@
+result,customers,renewed_before_february
+Same outcome,21567,140
+Only calculated here,9,9
+Only in the source labels,6,0
+"Source: churned, here: renewed",1,0

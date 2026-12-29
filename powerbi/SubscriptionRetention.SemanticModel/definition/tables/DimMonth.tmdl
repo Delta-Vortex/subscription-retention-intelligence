@@ -1,0 +1,59 @@
+/// Calendar months in the observed period. For cohorts, the month of the first observed purchase.
+table DimMonth
+
+	column month_key
+		dataType: int64
+		isKey
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: month_key
+
+	column month_start
+		dataType: dateTime
+		isHidden
+		formatString: mmm yyyy
+		summarizeBy: none
+		sourceColumn: month_start
+
+	column month_end
+		dataType: dateTime
+		isHidden
+		formatString: dd mmm yyyy
+		summarizeBy: none
+		sourceColumn: month_end
+
+	column is_measurable
+		dataType: boolean
+		isHidden
+		summarizeBy: none
+		sourceColumn: is_measurable
+
+	column Month
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Month
+		sortByColumn: month_start
+
+	column Year
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Year
+
+	/// Complete: used for rates. Start of data: only subscriptions bought in January 2015 are visible. Not yet known: the 30-day window is not complete.
+	column 'Outcome window'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Outcome window
+
+	partition DimMonth = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(PostgresServer, PostgresDatabase),
+				    Data = Source{[Schema = "rpt", Item = "dim_month"]}[Data],
+				    Month = Table.AddColumn(Data, "Month", each Date.ToText([month_start], "MMM yyyy", "en-GB"), type text),
+				    Year = Table.AddColumn(Month, "Year", each Text.From(Date.Year([month_start])), type text),
+				    Window = Table.AddColumn(Year, "Outcome window", each if [is_measurable] then "Complete" else if [month_key] = 201501 then "Start of data" else "Not yet known", type text)
+				in
+				    Window

@@ -1,0 +1,35 @@
+/// Returns after confirmed churn, by expiry month and 30-day step.
+table FactReturn
+
+	column month_key
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: month_key
+
+	column segment_key
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: segment_key
+
+	column return_step
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: return_step
+
+	column returned
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: returned
+
+	partition FactReturn = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(PostgresServer, PostgresDatabase),
+				    Data = Source{[Schema = "rpt", Item = "fact_return"]}[Data]
+				in
+				    Data

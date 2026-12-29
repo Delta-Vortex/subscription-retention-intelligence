@@ -1,0 +1,16 @@
+/// Illustrative reduction in churn, chosen by the user. Not a forecast.
+table ChurnReduction
+
+	column Reduction
+		dataType: double
+		formatString: 0%
+		summarizeBy: none
+		sourceColumn: Reduction
+
+	partition ChurnReduction = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Reduction = number], List.Transform({1..10}, each {_ * 0.05}))
+				in
+				    Source

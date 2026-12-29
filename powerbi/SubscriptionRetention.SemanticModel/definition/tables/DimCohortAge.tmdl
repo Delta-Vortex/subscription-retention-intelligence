@@ -1,0 +1,19 @@
+/// Months since the first observed purchase.
+table DimCohortAge
+
+	column 'Months since start'
+		dataType: int64
+		isKey
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Months since start
+
+	partition DimCohortAge = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(PostgresServer, PostgresDatabase),
+				    Data = Source{[Schema = "rpt", Item = "dim_cohort_age"]}[Data],
+				    Renamed = Table.RenameColumns(Data, {{"cohort_age", "Months since start"}})
+				in
+				    Renamed

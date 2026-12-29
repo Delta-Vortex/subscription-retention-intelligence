@@ -1,0 +1,7 @@
+plan_group,tenure_band,band_order,manual_customers,manual_rate,automatic_customers,automatic_rate,difference
+Monthly,Month 1,1,452,0.252212,1137,0.068602,-0.183611
+Monthly,Month 13 and later,5,630,0.085714,7301,0.023148,-0.062567
+Monthly,Months 2-3,2,492,0.213415,2100,0.056667,-0.156748
+Monthly,Months 4-6,3,426,0.173709,2502,0.031175,-0.142534
+Monthly,Months 7-12,4,489,0.124744,3830,0.024282,-0.100462
+Under 28 days,Month 1,1,170,0.529412,264,0.386364,-0.143048

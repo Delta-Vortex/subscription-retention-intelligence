@@ -1,0 +1,41 @@
+/// Payments per month. Cancellation rows are not payments.
+table FactPayment
+
+	column month_key
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: month_key
+
+	column segment_key
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: segment_key
+
+	column amount
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: amount
+
+	column payments
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: payments
+
+	column payers
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: payers
+
+	partition FactPayment = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(PostgresServer, PostgresDatabase),
+				    Data = Source{[Schema = "rpt", Item = "fact_payment"]}[Data]
+				in
+				    Data
